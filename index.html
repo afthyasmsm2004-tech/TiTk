@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070714" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="تكتك فون" />
+  <title>تكتك فون</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23070714'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%2300f0ff' stroke-width='6'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-size='48' font-family='sans-serif' font-weight='bold' fill='%2300f0ff'%3E%D8%AA%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070714;
+      --card: rgba(18, 19, 44, 0.88);
+      --border: rgba(0, 240, 255, 0.28);
+      --cyan: #00f0ff;
+      --pink: #ff2a85;
+      --purple: #8b5cf6;
+      --green: #00f59b;
+      --text: #eef6ff;
+      --muted: #8ea2c8;
+      --danger: #ff4d6d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 10%, rgba(0, 240, 255, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(255, 42, 133, 0.14), transparent 40%),
+        linear-gradient(180deg, #060612 0%, #0b0b22 60%, #060612 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 14px 44px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: inline-block;
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--cyan);
+      text-shadow:
+        0 0 12px rgba(0, 240, 255, 0.55),
+        0 4px 0 #074454;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 12px;
+      box-shadow:
+        0 6px 0 rgba(0, 20, 40, 0.9),
+        0 10px 24px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-card.total {
+      grid-column: 1 / -1;
+      border-color: rgba(0, 240, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(18, 19, 44, 0.94));
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-card.pink .stat-value {
+      color: var(--pink);
+      text-shadow: 0 0 10px rgba(255, 42, 133, 0.35);
+    }
+
+    .stat-card.green .stat-value {
+      color: var(--green);
+      text-shadow: 0 0 10px rgba(0, 245, 155, 0.3);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow:
+        0 6px 0 rgba(12, 10, 32, 0.95),
+        0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-3d {
+      border: none;
+      border-radius: 14px;
+      padding: 15px 10px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      color: #050814;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-3d:active {
+      transform: translateY(5px);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #5ff6ff 0%, #00d2e8 100%);
+      box-shadow: 0 6px 0 #007282, 0 10px 22px rgba(0, 240, 255, 0.28);
+    }
+    .btn-cyan:active {
+      box-shadow: 0 1px 0 #007282, 0 4px 10px rgba(0, 240, 255, 0.25);
+    }
+
+    .btn-pink {
+      color: #fff;
+      background: linear-gradient(180deg, #ff5da3 0%, #e0186f 100%);
+      box-shadow: 0 6px 0 #7f0c3f, 0 10px 22px rgba(255, 42, 133, 0.28);
+    }
+    .btn-pink:active {
+      box-shadow: 0 1px 0 #7f0c3f, 0 4px 10px rgba(255, 42, 133, 0.25);
+    }
+
+    .btn-purple {
+      width: 100%;
+      color: #fff;
+      font-size: 16px;
+      padding: 13px;
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      box-shadow: 0 5px 0 #421d87, 0 8px 18px rgba(139, 92, 246, 0.28);
+    }
+    .btn-purple:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #421d87;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(6, 7, 20, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.16);
+    }
+
+    input::placeholder {
+      color: #6b7da3;
+    }
+
+    .full-input {
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 12, 30, 0.85);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      color: #050814;
+      background: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(20, 22, 50, 0.9);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini.danger {
+      border-color: rgba(255, 77, 109, 0.45);
+      color: #ff9eb0;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .tx {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(10, 12, 28, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.16);
+      border-right: 4px solid var(--cyan);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+
+    .tx-info {
+      min-width: 0;
+    }
+
+    .tx-amount {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .tx-note {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .del-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      background: rgba(255, 77, 109, 0.12);
+      color: #ff95a8;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 22px 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0e1e36;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <h1 class="brand">تكتك فون</h1>
+      <p class="sub">سجل حسابات الطلاب اليومي</p>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card total">
+        <div>
+          <div class="stat-label">إجمالي اليوم (<span id="todayLabel"></span>)</div>
+          <div class="stat-value" id="todayTotal">0 د.ع</div>
+        </div>
+        <div style="text-align:left">
+          <div class="stat-label">العمليات</div>
+          <div class="stat-value" id="todayCount" style="font-size:20px">0</div>
+        </div>
+      </div>
+      <div class="stat-card pink">
+        <div class="stat-label">الإجمالي الكلي</div>
+        <div class="stat-value" id="allTotal">0 د.ع</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">مجموع السجلات</div>
+        <div class="stat-value" id="allCount">0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="panel-title">إضافة سريعة (تُحفظ فوراً بتاريخ اليوم المحدد)</p>
+      <div class="quick-grid">
+        <button class="btn-3d btn-cyan" id="btn4000" type="button">+ 4,000</button>
+        <button class="btn-3d btn-pink" id="btn2000" type="button">+ 2,000</button>
+      </div>
+
+      <div class="field-row">
+        <input id="customAmount" type="text" inputmode="numeric" placeholder="مبلغ مخصص" />
+        <input id="dateInput" type="date" />
+      </div>
+      <input id="noteInput" class="full-input" type="text" placeholder="اسم الطالب أو ملاحظة (اختياري)" />
+      <button class="btn-3d btn-purple" id="btnCustom" type="button">إضافة المبلغ</button>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="pills">
+          <button class="pill active" id="filterToday" type="button">اليوم</button>
+          <button class="pill" id="filterAll" type="button">الكل</button>
+        </div>
+        <div class="actions">
+          <button class="btn-mini" id="exportBtn" type="button">نسخة JSON</button>
+          <button class="btn-mini danger" id="clearBtn" type="button">تصفير</button>
+        </div>
+      </div>
+      <div class="list" id="txList"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "tuktuk_phone_records_v1";
+    let filterMode = "today";
+    let toastTimer = null;
+
+    function getLocalToday() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+
+    function formatTimeNow() {
+      const d = new Date();
+      let h = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, "0");
+      const period = h >= 12 ? "م" : "ص";
+      h = h % 12 || 12;
+      return h + ":" + min + " " + period;
+    }
+
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+        .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+        .replace(/[,\s٬،]/g, "");
+    }
+
+    function formatNum(n) {
+      return Number(n).toLocaleString("en-US");
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecords(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        showToast("تعذر الحفظ بذاكرة المتصفح");
+      }
+    }
+
+    let records = loadRecords();
+
+    const dateInput = document.getElementById("dateInput");
+    const customAmount = document.getElementById("customAmount");
+    const noteInput = document.getElementById("noteInput");
+    const txList = document.getElementById("txList");
+    const toastEl = document.getElementById("toast");
+
+    dateInput.value = getLocalToday();
+    document.getElementById("todayLabel").textContent = getLocalToday();
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove("show");
+      }, 1800);
+    }
+
+    function addRecord(amount) {
+      const clean = Number(amount);
+      if (!Number.isFinite(clean) || clean <= 0) {
+        showToast("أدخل مبلغاً صحيحاً أكبر من صفر");
+        return;
+      }
+      const chosenDate = dateInput.value || getLocalToday();
+      const note = noteInput.value.trim();
+
+      records.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        amount: Math.round(clean),
+        date: chosenDate,
+        time: formatTimeNow(),
+        note: note
+      });
+
+      saveRecords(records);
+      customAmount.value = "";
+      noteInput.value = "";
+      render();
+      showToast("تم تسجيل " + formatNum(clean) + " د.ع");
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("تريد حذف هاي العملية؟")) return;
+      records = records.filter(function (item) { return item.id !== id; });
+      saveRecords(records);
+      render();
+      showToast("تم الحذف");
+    }
+
+    function render() {
+      const today = getLocalToday();
+      document.getElementById("todayLabel").textContent = today;
+
+      let todaySum = 0;
+      let todayCnt = 0;
+      let allSum = 0;
+
+      records.forEach(function (r) {
+        const val = Number(r.amount) || 0;
+        allSum += val;
+        if (r.date === today) {
+          todaySum += val;
+          todayCnt += 1;
+        }
+      });
+
+      document.getElementById("todayTotal").textContent = formatNum(todaySum) + " د.ع";
+      document.getElementById("todayCount").textContent = formatNum(todayCnt);
+      document.getElementById("allTotal").textContent = formatNum(allSum) + " د.ع";
+      document.getElementById("allCount").textContent = formatNum(records.length);
+
+      const shown = filterMode === "today"
+        ? records.filter(function (r) { return r.date === today; })
+        : records;
+
+      txList.innerHTML = "";
+      if (shown.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = filterMode === "today" ? "ماكو عمليات مسجلة اليوم بعد." : "السجل فارغ حالياً.";
+        txList.appendChild(empty);
+        return;
+      }
+
+      shown.forEach(function (r) {
+        const row = document.createElement("div");
+        row.className = "tx";
+
+        const info = document.createElement("div");
+        info.className = "tx-info";
+
+        const amt = document.createElement("div");
+        amt.className = "tx-amount";
+        amt.textContent = "+ " + formatNum(r.amount) + " د.ع";
+        info.appendChild(amt);
+
+        if (r.note) {
+          const noteEl = document.createElement("div");
+          noteEl.className = "tx-note";
+          noteEl.textContent = r.note;
+          info.appendChild(noteEl);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "tx-meta";
+        meta.textContent = r.date + "  •  " + (r.time || "");
+        info.appendChild(meta);
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.type = "button";
+        del.textContent = "حذف";
+        del.addEventListener("click", function () { deleteRecord(r.id); });
+
+        row.appendChild(info);
+        row.appendChild(del);
+        txList.appendChild(row);
+      });
+    }
+
+    document.getElementById("btn4000").addEventListener("click", function () { addRecord(4000); });
+    document.getElementById("btn2000").addEventListener("click", function () { addRecord(2000); });
+    document.getElementById("btnCustom").addEventListener("click", function () {
+      const val = Number(normalizeDigits(customAmount.value));
+      addRecord(val);
+    });
+    customAmount.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        addRecord(Number(normalizeDigits(customAmount.value)));
+      }
+    });
+
+    const fToday = document.getElementById("filterToday");
+    const fAll = document.getElementById("filterAll");
+
+    fToday.addEventListener("click", function () {
+      filterMode = "today";
+      fToday.classList.add("active");
+      fAll.classList.remove("active");
+      render();
+    });
+
+    fAll.addEventListener("click", function () {
+      filterMode = "all";
+      fAll.classList.add("active");
+      fToday.classList.remove("active");
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", function () {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tuktuk-phone-" + getLocalToday() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast("تم تحميل النسخة الاحتياطية");
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", function () {
+      if (records.length === 0) return;
+      if (!confirm("متأكد تريد تصفير كل السجلات؟ (سوي نسخة JSON قبلها إذا تحتاجها)")) return;
+      records = [];
+      saveRecords(records);
+      render();
+      showToast("تم تصفير السجلات");
+    });
+
+    render();
+  </script>
+</body>
+</html>
